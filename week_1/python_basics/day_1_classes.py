@@ -1,43 +1,44 @@
+import json
+
 class LLMResponse:
     def __init__(self, prompt : str, response : str, model : str):
         self.prompt = prompt
         self.response = response
         self.model = model
-        self.word_count = len(response.split())
+        self.wordcount = len(response.split())
     
     def is_empty(self) -> bool:
-        if self.response.strip() == '':
-            return True
-        else:
-            return False
+        return not self.response or self.response.isspace()
     
     def contains_uncertainty(self) -> bool:
-        uncertain_phrases = ["I don't know", "I cannot", "I'm not sure", "I am not sure"]
-        for words in uncertain_phrases:
-            if words in self.response:
-                return True
+        uncertainty_phrases = ["I don't know", "I cannot", "I'm not sure", "I am not sure"]
+        for word in uncertainty_phrases:
+            if word in self.response:
+               return True
         return False
     
-    def to_dict(self):
-        return{
-            'prompt': self.prompt,
-            'response': self.response,
-            'model' :self.model,
-            'word_count' : self.word_count
-                            }
+    def to_dict(self)-> dict:
+         return self.__dict__.copy()
     
     def __repr__(self):
-        return f"LLMResponse({self.model}, words = {self.word_count})"
-    
-#Tests
+        return f"LLMResponse(model = {self.model}, words = {self.wordcount} )"
 
-res1 = LLMResponse(prompt="What is the capital of france", response="    string ", model="llama3-8b")
-res2 = LLMResponse(prompt="What is the meaning of life?", 
+r1 = LLMResponse(
+    prompt="What is the capital of France?",
+    response="The capital of France is Paris.",
+    model="llama3-8b"
+)
+
+r2 = LLMResponse(
+    prompt="What is the meaning of life?", 
     response="I'm not sure, but many philosophers believe it's subjective.",
-    model="llama3-8b")
+    model="llama3-8b"
+)
 
-print(res1.is_empty())
-print(res2.contains_uncertainty())
-print(res2.to_dict())
-print(res1.to_dict())
-print(res1.__repr__())
+# These should all print correct results:
+print(r1.is_empty())              # False
+print(r1.contains_uncertainty())  # False
+print(r2.contains_uncertainty())  # True
+print(r1.to_dict())               # {'prompt': ..., 'response': ..., 'model': ..., 'word_count': ...}
+print(r1)                         # LLMResponse(model=llama3-8b, words=6)
+

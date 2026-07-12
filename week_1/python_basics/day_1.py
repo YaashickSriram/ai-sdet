@@ -52,4 +52,8 @@ import os
 with open("results.json", "w") as file:
     json.dump(test_results, file, indent=4)
 print("results.json created successfully")
+
+with open("results.json", "r") as file:
+   json_file =  json.load(file)
+print(f'JSON file : {json_file}')
 # YOUR CODE HERE
