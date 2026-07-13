@@ -40,5 +40,5 @@ print(r1.is_empty())              # False
 print(r1.contains_uncertainty())  # False
 print(r2.contains_uncertainty())  # True
 print(r1.to_dict())               # {'prompt': ..., 'response': ..., 'model': ..., 'word_count': ...}
-print(r1)                         # LLMResponse(model=llama3-8b, words=6)
+print(r1.__repr__)                         # LLMResponse(model=llama3-8b, words=6)
 

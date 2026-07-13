@@ -1,122 +1,121 @@
-# # EXERCISE 1: Error Handling
-# # WHY: Test frameworks must never crash silently on bad input.
-# # A test that errors out without a clear message is worse than no test.
+# EXERCISE 1: Error Handling
+# This is critical for test frameworks — tests must not crash on bad input
 
-# def safe_parse_response(response_text: str) -> dict:
-#     """
-#     Takes a string that should be valid JSON.
-#     Returns parsed dict if valid.
-#     Returns {"error": "invalid_json", "raw": response_text} if not.
-#     Must never raise an exception — handle it internally.
-#     """
-#     import json
-#     # YOUR CODE HERE
-#     try:
-#      parsed = json.loads(response_text)
-#      return f"Valid JSON : {parsed}"
-#     except json.JSONDecodeError:
-#        return{
-#           "error": "invalid_json", 
-#               "raw": response_text
-#               }
+def safe_parse_response(response_text: str) -> dict:
+    """
+    Takes a string that should be valid JSON.
+    Returns the parsed dict if valid.
+    Returns {"error": "invalid_json", "raw": response_text} if not.
+    Never raises an exception.
+    """
+    import json
+    try :
+        resp_ut = json.loads(response_text)
+    except json.JSONDecodeError as error:
+        return {"error" : "invalid_json", "raw" : response_text}
+    return resp_ut
+    
 
-# # All four of these must run without crashing:
-# print(safe_parse_response('{"name": "test", "score": 0.9}'))
-# print(safe_parse_response("not json at all"))
-# print(safe_parse_response(""))
-# print(safe_parse_response('{"incomplete":'))
+# Test cases — all must work without crashing:
+print(safe_parse_response('{"name": "test", "score": 0.9}'))  # valid
+print(safe_parse_response("not json at all"))                  # error dict
+print(safe_parse_response(""))                                 # error dict
+print(safe_parse_response('{"incomplete":'))                   # error dict
 
 
-# # EXERCISE 2: *args and **kwargs
-# # WHY: pytest fixtures, deepeval test configs, and logging utilities
-# # all use this pattern heavily. You'll read this constantly.
+# EXERCISE 2: *args and **kwargs
+# You'll see these everywhere in pytest and deepeval
 
-# def log_test_result(test_name: str, *tags, **metadata):
-#     """
-#     Print format:
-#     TEST: hallucination_check | tags: smoke, regression | model=llama3, score=0.9
-#     """
-#     # YOUR CODE HERE
-#     print(f"TEST :{test_name} | tags: {tags} | model={metadata}" )
+def log_test_result(test_name: str, *tags, **metadata):
+    """
+    test_name: name of the test
+    tags: any number of string tags e.g. "smoke", "regression"  
+    metadata: any key=value pairs e.g. model="llama3", score=0.9
+    
+    Print like:
+    TEST: hallucination_check | tags: smoke, regression | model=llama3, score=0.9
+    """
+    print(f"TEST: {test_name} | tags : {tags} | model = {metadata}")
+    
 
-# log_test_result("hallucination_check", "smoke", "regression", model="llama3", score=0.9)
-# log_test_result("schema_validation", "unit", threshold=0.8)
+log_test_result("hallucination_check", "smoke", "regression", model="llama3", score=0.9)
+log_test_result("schema_validation", "unit", threshold=0.8)
 
 
-# EXERCISE 3: Working with a list of objects
-# WHY: You'll build collections of LLMResponse objects in your test runner.
-# Filtering, sorting, and reporting on them is bread-and-butter work.
+# EXERCISE 3: List of Objects
+# Create 3 LLMResponse objects (import your class from day01_classes.py)
+# Filter out the ones that contain uncertainty
+# Print the remaining ones using __repr__
 
-# Import LLMResponse from day01_classes.py
-# Create 4 LLMResponse objects — mix of uncertain and confident responses
-# Filter out the uncertain ones
-# Print the remaining using __repr__
 # YOUR CODE HERE
-from day_1_classes import LLMResponse
+from day_1_classes import LLMResponse, r1, r2
 
-responses = [
-   LLMResponse(
-        "What is Python?",
-        "Python is a programming language.",
-        "llama3-A"
-    ),
-    LLMResponse(
-        "Who invented time travel?",
-        "I'm not sure.",
-        "llama3-B"
-    ),
-    LLMResponse(
-        "What is AI?",
-        "AI stands for Artificial Intelligence.",
-        "llama3-C"
-    ),
-    LLMResponse(
-        "What happened before the Big Bang?",
-        "I don't know.",
-        "llama3-D"
-    )
-]
+r3 = LLMResponse(prompt= "When is fifa worldcup 2026 starting", response= "Fifa 2026 is stating from June 11th", model="llama3-8b")
 
-certain_responses = [
-   response for response in responses if not response.contains_uncertainty()
-]
-print(certain_responses)
+response_objects = [r1, r2, r3]
+uncertainty_phrases = ["I don't know", "I cannot", "I'm not sure", "I am not sure"]
 
-# EXERCISE 4: Sorting with lambda
-# WHY: Ranking test results by score is something every eval dashboard does.
 
+# EXERCISE 4: Sorting + Lambda
 responses_data = [
     {"test": "hallucination", "score": 0.45},
-    {"test": "relevance",     "score": 0.91},
-    {"test": "toxicity",      "score": 0.12},
-    {"test": "faithfulness",  "score": 0.78},
+    {"test": "relevance", "score": 0.91},
+    {"test": "toxicity", "score": 0.12},
+    {"test": "faithfulness", "score": 0.78},
 ]
 # Sort by score descending — one line using sorted() + lambda
-# Print each item after sorting
 # YOUR CODE HERE
-
+responses_data.sort(key=lambda x: x["score"], reverse= True)
+print(responses_data)
 
 # EXERCISE 5: String formatting for reports
-# WHY: Your Month 2 projects generate test reports.
-# The cleaner your output formatting, the more professional your portfolio looks.
+# Given a test result dict, generate a formatted summary string
 
-# def format_test_summary(results: list[dict]) -> str:
-#     """
-#     Input:  [{"test": "hallucination", "score": 0.45}, ...]
+import json
+def format_test_summary(results: list[dict]) -> str:
+    """
+    Input:  [{"test": "hallucination", "score": 0.45}, ...]
+    Output: 
+    ========== TEST SUMMARY ==========
+    hallucination    : 0.45  ❌ FAIL
+    relevance        : 0.91  ✅ PASS
+    toxicity         : 0.12  ❌ FAIL
+    faithfulness     : 0.78  ✅ PASS
+    ----------------------------------
+    Total: 4 | Passed: 2 | Failed: 2
+    ==================================
     
-#     Expected output:
-#     ========== TEST SUMMARY ==========
-#     hallucination    : 0.45  ❌ FAIL
-#     relevance        : 0.91  ✅ PASS
-#     toxicity         : 0.12  ❌ FAIL
-#     faithfulness     : 0.78  ✅ PASS
-#     ----------------------------------
-#     Total: 4 | Passed: 2 | Failed: 2
-#     ==================================
-    
-#     PASS threshold = 0.70
-#     """
-#     # YOUR CODE HERE
-#     pass
+    PASS threshold = 0.7
+    """
+    # YOUR CODE HERE
 
-# print(format_test_summary(responses_data))
+    lines = ["========== TEST SUMMARY =========="]
+    threshold_score = 0.7
+    test_passed = 0
+    test_failed = 0
+    total_test = 0
+
+    print(lines)
+    for result in results:
+        test_score = result["score"]
+        test_type = result["test"]
+
+        if test_score >= threshold_score:
+             test_status = "PASS"
+             test_passed += 1
+        if test_score <= threshold_score:
+             test_status = "FAIL"
+             test_failed += 1
+        
+        lines.append(f"{test_type:<15} : {test_score:2f} | {test_status}")
+
+    
+    total_test = test_passed + test_failed
+
+    
+    lines.append("----------------------------------")
+    lines.append(f"Total : {total_test} | Passed : {test_passed} | Failed : {test_failed}")
+
+    return "\n".join(lines)
+
+print(format_test_summary(responses_data))
